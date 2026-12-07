@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A message for you</title>
+<style>
+:root{--bg:#0e0f14;--fg:#f2f2f5;--mut:#9a9cab;--card:#171923;--acc:#e23b3b;--ok:#2fbf71;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f4ef;--fg:#16171d;--mut:#6b6d7a;--card:#fff;--acc:#c62828;--ok:#1b8a52}}
+:root[data-theme="dark"]{--bg:#0e0f14;--fg:#f2f2f5;--mut:#9a9cab;--card:#171923;--acc:#e23b3b;--ok:#2fbf71}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:24px 18px}
+main{width:100%;max-width:440px;display:flex;flex-direction:column;gap:18px;margin:auto 0}
+.tag{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+h1{margin:0;font-size:26px;line-height:1.2}
+.card{background:var(--card);border-radius:16px;padding:18px;border:1px solid color-mix(in srgb,var(--mut) 25%,transparent)}
+#enc{font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--acc);word-break:break-all;max-height:150px;overflow:hidden}
+#msg{font-size:18px;line-height:1.55;min-height:150px;white-space:pre-wrap}
+button{font:600 16px inherit;font-family:inherit;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;color:#fff;background:var(--acc);width:100%}
+button.alt{background:transparent;color:var(--fg);border:1px solid color-mix(in srgb,var(--mut) 45%,transparent)}
+.row{display:flex;gap:10px}
+#reply{color:var(--ok);font-weight:600;min-height:24px;text-align:center}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">Incoming message · encrypted</div>
+  <h1>Someone left you a coded note 🎬</h1>
+  <div class="card" id="encCard"><div id="enc"></div></div>
+  <button id="go">Tap to decode</button>
+  <div class="card hide" id="msgCard"><div id="msg"></div></div>
+  <div class="row hide" id="choices">
+    <button id="yes">Sure, let’s go 🍿</button>
+    <button class="alt" id="no">Maybe not</button>
+  </div>
+  <div id="reply"></div>
+</main>
+<script>
+const TEXT = "Hii, free ka ba sa 18? I was thinking of watching Doctor Doom, and I was wondering if you’d like to watch it with me. I thought it’d be fun, and honestly, I feel like I’d regret not asking you. If you’re interested, of course.\n\n— Ren";
+const b64 = btoa(unescape(encodeURIComponent(TEXT)));
+const enc = document.getElementById('enc');
+enc.textContent = b64;
+const $ = id => document.getElementById(id);
+const glyphs = "▓▒░█#@%&*+=<>/\\|01";
+let running = false;
+$('go').onclick = () => {
+  if (running) return; running = true;
+  $('go').classList.add('hide');
+  $('msgCard').classList.remove('hide');
+  const out = $('msg'); const n = TEXT.length; let i = 0;
+  const t = setInterval(() => {
+    i += 2;
+    let s = TEXT.slice(0, i);
+    for (let k = 0; k < 6 && i + k < n; k++) s += glyphs[Math.floor(Math.random() * glyphs.length)];
+    out.textContent = s;
+    if (i >= n) { clearInterval(t); out.textContent = TEXT; enc.style.opacity = .35; $('choices').classList.remove('hide'); }
+  }, 28);
+};
+const PHONE = "09243108971";
+function sendText(body, note) {
+  $('reply').textContent = note;
+  $('choices').classList.add('hide');
+  window.location.href = "sms:" + PHONE + "?&body=" + encodeURIComponent(body);
+}
+$('yes').onclick = () => sendText("Yes, I’d love to watch Doctor Doom with you! 🎬", "Yay! Your messages app is opening 😊 Just tap send.");
+$('no').onclick = () => sendText("Thank you for asking, but I’ll pass this time. 🙂", "No worries at all. Your messages app is opening if you’d like to reply.");
+</script>
+</body>
+</html>
